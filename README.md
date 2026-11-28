@@ -16,7 +16,15 @@ The default mode asks questions in a fixed order. To pick unused questions at ra
 python game.py --method random
 ```
 
-Add `--seed 42` to repeat the same random question order. Choose an animal listed in the dataset and answer each question with `y` or `n`. If no name reaches 80%, the game shows its best guess and the top three names. Information-gain question selection is planned for a later stage of the project.
+Add `--seed 42` to repeat the same random question order.
+
+To choose the question expected to reduce uncertainty the most, run:
+
+```text
+python game.py --method information-gain
+```
+
+This method uses the current animal probabilities and the same 90% answer accuracy as the other modes. Choose an animal listed in the dataset and answer each question with `y` or `n`. If no name reaches 80%, the game shows its best guess and the top three names.
 
 ## Dataset
 

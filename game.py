@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import math
 import random
 from pathlib import Path
 
@@ -58,7 +59,7 @@ def load_animals(filepath=DATA_FILE):
     return animals
 
 
-def next_question(animals, asked, method="fixed", rng=None):
+def next_question(animals, asked, method="fixed", rng=None, probabilities=None):
     """Choose an unused question that can split the dataset."""
     available = []
     for index, (feature, expected, wording) in enumerate(QUESTIONS):
@@ -71,6 +72,15 @@ def next_question(animals, asked, method="fixed", rng=None):
         return None
     if method == "random":
         return (rng or random).choice(available)
+    if method == "information-gain":
+        if probabilities is None:
+            raise ValueError("Information gain needs the current probabilities.")
+        return max(
+            available,
+            key=lambda question: information_gain(
+                animals, probabilities, question[1], question[2]
+            ),
+        )
     return available[0]
 
 
@@ -83,6 +93,27 @@ def update_probabilities(animals, probabilities, feature, expected, answer):
         updated.append(probability * likelihood)
     total = sum(updated)
     return [probability / total for probability in updated]
+
+
+def entropy(probabilities):
+    """Measure uncertainty in a list of probabilities."""
+    return -sum(p * math.log2(p) for p in probabilities if p > 0)
+
+
+def information_gain(animals, probabilities, feature, expected):
+    """Find the expected drop in uncertainty from asking one question."""
+    chance_yes = sum(
+        probability * (
+            ANSWER_ACCURACY if animal[feature] == expected else 1 - ANSWER_ACCURACY
+        )
+        for animal, probability in zip(animals, probabilities)
+    )
+    chance_no = 1 - chance_yes
+    after_yes = update_probabilities(animals, probabilities, feature, expected, True)
+    after_no = update_probabilities(animals, probabilities, feature, expected, False)
+    return entropy(probabilities) - (
+        chance_yes * entropy(after_yes) + chance_no * entropy(after_no)
+    )
 
 
 def name_probabilities(animals, probabilities):
@@ -105,7 +136,7 @@ def play(method="fixed", seed=None):
         scores = name_probabilities(animals, probabilities)
         if max(scores.values()) >= STOP_PROBABILITY:
             break
-        question = next_question(animals, asked, method, rng)
+        question = next_question(animals, asked, method, rng, probabilities)
         if question is None:
             break
         index, feature, expected, wording = question
@@ -134,7 +165,9 @@ def play(method="fixed", seed=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Guess an animal from the UCI Zoo dataset.")
-    parser.add_argument("--method", choices=("fixed", "random"), default="fixed")
+    parser.add_argument(
+        "--method", choices=("fixed", "random", "information-gain"), default="fixed"
+    )
     parser.add_argument("--seed", type=int, help="Repeat the same random question order.")
     options = parser.parse_args()
     play(options.method, options.seed)
