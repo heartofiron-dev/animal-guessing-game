@@ -143,12 +143,30 @@ def name_probabilities(animals, probabilities):
     return totals
 
 
+def same_trait_candidates(animals, probabilities, best_name):
+    """Find animal names with the same recorded traits as the best guess."""
+    best_record = None
+    highest_probability = -1
+    for animal, probability in zip(animals, probabilities):
+        if animal["animal_name"] == best_name and probability > highest_probability:
+            best_record = animal
+            highest_probability = probability
+
+    traits = tuple(best_record[feature] for feature in FIELD_NAMES[1:-1])
+    candidates = set()
+    for animal in animals:
+        animal_traits = tuple(animal[feature] for feature in FIELD_NAMES[1:-1])
+        if animal_traits == traits:
+            candidates.add(animal["animal_name"])
+    return sorted(candidates)
+
+
 def play(method="fixed", seed=None):
     animals = load_animals()
     probabilities = [1 / len(animals)] * len(animals)
     asked = set()
     rng = random.Random(seed)
-    print("Think of an animal in the UCI Zoo dataset. Answer yes or no.")
+    print("Think of an animal in the UCI Zoo dataset. Answer yes, no, or not sure.")
 
     while len(asked) < MAX_QUESTIONS:
         scores = name_probabilities(animals, probabilities)
@@ -158,12 +176,15 @@ def play(method="fixed", seed=None):
         if question is None:
             break
         index, feature, expected, wording = question
-        answer = input(f"Question {len(asked) + 1}: {wording} [y/n] ").strip().lower()
-        while answer not in ("y", "yes", "n", "no"):
-            answer = input("Please answer y or n: ").strip().lower()
-        probabilities = update_probabilities(
-            animals, probabilities, feature, expected, answer in ("y", "yes")
-        )
+        answer = input(
+            f"Question {len(asked) + 1}: {wording} [y/n/not sure] "
+        ).strip().lower()
+        while answer not in ("y", "yes", "n", "no", "not sure"):
+            answer = input("Please answer y, n, or not sure: ").strip().lower()
+        if answer != "not sure":
+            probabilities = update_probabilities(
+                animals, probabilities, feature, expected, answer in ("y", "yes")
+            )
         asked.add(index)
         scores = name_probabilities(animals, probabilities)
         best_name = max(scores, key=scores.get)
@@ -171,7 +192,8 @@ def play(method="fixed", seed=None):
 
     scores = name_probabilities(animals, probabilities)
     best_name = max(scores, key=scores.get)
-    if scores[best_name] >= STOP_PROBABILITY:
+    same_traits = same_trait_candidates(animals, probabilities, best_name)
+    if scores[best_name] >= STOP_PROBABILITY and len(same_traits) == 1:
         print(f"My guess: {best_name} ({scores[best_name]:.1%})")
     else:
         print(f"Best guess: {best_name} ({scores[best_name]:.1%})")
@@ -179,6 +201,8 @@ def play(method="fixed", seed=None):
         print("Top three candidates: " + ", ".join(
             f"{name} ({scores[name]:.1%})" for name in top_three
         ))
+        if len(same_traits) > 1:
+            print("Animals with the same recorded traits: " + ", ".join(same_traits))
 
 
 if __name__ == "__main__":
