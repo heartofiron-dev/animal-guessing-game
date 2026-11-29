@@ -72,16 +72,34 @@ def next_question(animals, asked, method="fixed", rng=None, probabilities=None):
         return None
     if method == "random":
         return (rng or random).choice(available)
-    if method == "information-gain":
+    if method in ("information-gain", "class-weighted"):
         if probabilities is None:
             raise ValueError("Information gain needs the current probabilities.")
+        question_probabilities = probabilities
+        if method == "class-weighted":
+            question_probabilities = class_weighted_probabilities(animals, probabilities)
         return max(
             available,
             key=lambda question: information_gain(
-                animals, probabilities, question[1], question[2]
+                animals, question_probabilities, question[1], question[2]
             ),
         )
     return available[0]
+
+
+def class_weighted_probabilities(animals, probabilities):
+    """Balance Zoo types when choosing a question."""
+    type_sizes = {}
+    for animal in animals:
+        animal_type = animal["type"]
+        type_sizes[animal_type] = type_sizes.get(animal_type, 0) + 1
+
+    weights = [
+        probability / type_sizes[animal["type"]]
+        for animal, probability in zip(animals, probabilities)
+    ]
+    total = sum(weights)
+    return [weight / total for weight in weights]
 
 
 def update_probabilities(animals, probabilities, feature, expected, answer):
@@ -166,7 +184,9 @@ def play(method="fixed", seed=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Guess an animal from the UCI Zoo dataset.")
     parser.add_argument(
-        "--method", choices=("fixed", "random", "information-gain"), default="fixed"
+        "--method",
+        choices=("fixed", "random", "information-gain", "class-weighted"),
+        default="fixed",
     )
     parser.add_argument("--seed", type=int, help="Repeat the same random question order.")
     options = parser.parse_args()
