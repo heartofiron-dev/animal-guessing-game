@@ -1,0 +1,20 @@
+animals,distinct_names
+"aardvark, bear",2
+"antelope, buffalo, deer, elephant, giraffe, oryx",6
+"bass, catfish, chub, herring, piranha",5
+"boar, cheetah, leopard, lion, lynx, mongoose, polecat, puma, raccoon, wolf",10
+"calf, goat, pony, reindeer",4
+"chicken, dove, parakeet",3
+"crayfish, lobster",2
+"crow, hawk",2
+"dogfish, pike, tuna",3
+"dolphin, porpoise",2
+"flea, termite",2
+"fruitbat, vampire",2
+"gull, skimmer, skua",3
+"haddock, seahorse, sole",3
+"hare, vole",2
+"housefly, moth",2
+"lark, pheasant, sparrow, wren",4
+"mole, opossum",2
+"slug, worm",2

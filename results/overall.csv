@@ -1,0 +1,13 @@
+condition,method,games,average_questions,first_guess_accuracy,top_three_accuracy,type_question_gap
+correct,fixed,101,11.9604,0.3465,0.6436,0.1000
+correct,random,1010,11.9485,0.3634,0.6634,0.2600
+correct,information-gain,101,11.2079,0.5842,0.8614,3.0000
+correct,class-weighted,101,11.2574,0.5842,0.8614,3.2000
+not sure first,fixed,101,11.9703,0.3465,0.6436,0.0732
+not sure first,random,1010,11.9693,0.3337,0.6257,0.1600
+not sure first,information-gain,101,11.5347,0.4851,0.7525,1.7000
+not sure first,class-weighted,101,11.4752,0.5248,0.8218,2.2000
+incorrect first,fixed,101,11.9802,0.3069,0.6040,0.0488
+incorrect first,random,1010,11.9901,0.2535,0.5099,0.0375
+incorrect first,information-gain,101,11.8020,0.3366,0.5644,1.2500
+incorrect first,class-weighted,101,11.8119,0.3861,0.6931,0.8000

@@ -1,0 +1,10 @@
+Each of the 101 Zoo records is tested as the hidden animal.
+Random selection uses seeds 0 through 9, so it has ten games per record.
+The other methods have one game per record and condition.
+Correct: every answer matches the recorded trait.
+Not sure first: the first question is used, but probabilities do not change.
+Incorrect first: only the first answer is reversed.
+First guess accuracy: the highest-ranked animal name is correct.
+Top three accuracy: the correct animal name is among the first three.
+Type question gap: highest minus lowest average question count among seven types.
+Names with identical recorded traits cannot always be distinguished.
